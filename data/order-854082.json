@@ -1,0 +1,25 @@
+{
+  "number": "854082",
+  "status": "awaiting_payment",
+  "paymentStatus": "unpaid",
+  "currency": "RUB",
+  "user_comment": "Для ремонта объекта Улица 12",
+  "payer": {
+    "name": "ООО Учебный покупатель",
+    "inn": "0000000000",
+    "kpp": "000000000",
+    "address": "Учебный адрес, дом 0",
+    "email": "buyer@example.com",
+    "phone": "+7 (000) 000-00-00",
+    "bank": "Учебный банк",
+    "account": "40702810000000000000",
+    "correspondent_account": "30101810000000000000",
+    "bik": "000000000",
+    "isFictional": true
+  },
+  "items": [
+    {"id": 1, "clientName": "Труба НПВХ SN4 DN160, 3 м", "supplierName": "Труба ПВХ SN4 DN160, 3000 мм", "supplierSku": "DEMO-101", "quantity": 16, "unit": "шт.", "unitPriceKopecks": 487000, "lineTotalKopecks": 7792000, "shippingEta": "5–7 рабочих дней после оплаты", "status": "matched"},
+    {"id": 2, "clientName": "Отвод DN160 45°", "supplierName": "Отвод ПВХ DN160, 45°", "supplierSku": "DEMO-102", "quantity": 8, "unit": "шт.", "unitPriceKopecks": 127500, "lineTotalKopecks": 1020000, "shippingEta": "5–7 рабочих дней после оплаты", "status": "matched"},
+    {"id": 3, "clientName": "Муфта DN160", "supplierName": "Муфта ПВХ соединительная DN160", "supplierSku": "DEMO-103", "quantity": 8, "unit": "шт.", "unitPriceKopecks": 51600, "lineTotalKopecks": 412800, "shippingEta": "5–7 рабочих дней после оплаты", "status": "matched"}
+  ]
+}

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.log
+claude_start.bat
+# Исходные материалы задания хранятся локально и не публикуются.
+materials/
+# Локальные выгрузки документов
+*.pdf
+!docs/*.pdf

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }} · Каталог plazma{% endblock %}
+{% block content %}
+<a class="back-link" href="javascript:history.back()">← Вернуться к заявке</a>
+<section class="catalog-placeholder">
+  <div class="eyebrow">КАТАЛОГ ПОСТАВЩИКА · ДЕМО</div>
+  <div class="catalog-placeholder-layout">
+    <div class="catalog-product-art"><span>PL</span><small>PRODUCT<br>PREVIEW</small></div>
+    <div class="catalog-product-info">
+      <span class="catalog-sku">Артикул {{ product_sku or ('DEMO-' ~ '%03d'|format(item_id)) }}</span>
+      <h1>{{ product_name or "Товар каталога" }}</h1>
+      <p class="catalog-description">Здесь будет полное описание товара: назначение, материал, размеры, технические характеристики, условия хранения и совместимость с другими позициями.</p>
+      <div class="catalog-specs"><div><span>Категория</span><strong>Инженерная сантехника</strong></div><div><span>Материал</span><strong>ПВХ</strong></div><div><span>Статус каталога</span><strong>Демонстрационная карточка</strong></div></div>
+      <div class="catalog-demo-note">Макет страницы товара для тестового задания. Подробные характеристики здесь не указаны.</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

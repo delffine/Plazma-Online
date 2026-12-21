@@ -1,0 +1,24 @@
+{
+  "number": "854139",
+  "status": "cancelled",
+  "paymentStatus": "unpaid",
+  "currency": "RUB",
+  "user_comment": "Для ремонта объекта Улица 42",
+  "payer": {
+    "name": "ООО Учебный покупатель",
+    "inn": "0000000000",
+    "kpp": "000000000",
+    "address": "Учебный адрес, дом 0",
+    "email": "buyer@example.com",
+    "phone": "+7 (000) 000-00-00",
+    "bank": "Учебный банк",
+    "account": "40702810000000000000",
+    "correspondent_account": "30101810000000000000",
+    "bik": "000000000",
+    "isFictional": true
+  },
+  "items": [
+    {"id": 1, "clientName": "Труба НПВХ SN4 DN110, 3 м", "supplierName": "Труба ПВХ SN4 DN110, 3000 мм", "supplierSku": "DEMO-401", "quantity": 6, "unit": "шт.", "unitPriceKopecks": 203800, "lineTotalKopecks": 1222800, "shippingEta": "2–3 рабочих дня после оплаты", "status": "matched"},
+    {"id": 2, "clientName": "Отвод DN110 45°", "supplierName": null, "supplierSku": null, "quantity": 4, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"}
+  ]
+}

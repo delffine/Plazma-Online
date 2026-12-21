@@ -1,0 +1,25 @@
+{
+  "number": "854017",
+  "status": "new",
+  "paymentStatus": "unpaid",
+  "currency": "RUB",
+  "user_comment": "Для ремонта объекта Улица 67",
+  "payer": {
+    "name": "ООО Учебный покупатель",
+    "inn": "0000000000",
+    "kpp": "000000000",
+    "address": "Учебный адрес, дом 0",
+    "email": "buyer@example.com",
+    "phone": "+7 (000) 000-00-00",
+    "bank": "Учебный банк",
+    "account": "40702810000000000000",
+    "correspondent_account": "30101810000000000000",
+    "bik": "000000000",
+    "isFictional": true
+  },
+  "items": [
+    {"id": 1, "clientName": "Люк чугунный канализационный DN600", "supplierName": null, "supplierSku": null, "quantity": 2, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"},
+    {"id": 2, "clientName": "Кольцо опорное для люка DN600", "supplierName": null, "supplierSku": null, "quantity": 2, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"},
+    {"id": 3, "clientName": "Пескоуловитель полимербетонный", "supplierName": null, "supplierSku": null, "quantity": 4, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"}
+  ]
+}

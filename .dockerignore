@@ -1,0 +1,9 @@
+.git
+.venv
+__pycache__
+.pytest_cache
+.env
+.env.*
+*.py[cod]
+tests/
+materials/

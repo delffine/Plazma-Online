@@ -1,0 +1,25 @@
+{
+  "number": "854124",
+  "status": "paid",
+  "paymentStatus": "paid",
+  "currency": "RUB",
+  "user_comment": "Для ремонта объекта Улица 31",
+  "payer": {
+    "name": "ООО Учебный покупатель",
+    "inn": "0000000000",
+    "kpp": "000000000",
+    "address": "Учебный адрес, дом 0",
+    "email": "buyer@example.com",
+    "phone": "+7 (000) 000-00-00",
+    "bank": "Учебный банк",
+    "account": "40702810000000000000",
+    "correspondent_account": "30101810000000000000",
+    "bik": "000000000",
+    "isFictional": true
+  },
+  "items": [
+    {"id": 1, "clientName": "Труба НПВХ SN4 DN110, 3 м", "supplierName": "Труба ПВХ SN4 DN110, 3000 мм", "supplierSku": "DEMO-301", "quantity": 12, "unit": "шт.", "unitPriceKopecks": 203800, "lineTotalKopecks": 2445600, "shippingEta": "2–3 рабочих дня после оплаты", "status": "matched"},
+    {"id": 2, "clientName": "Муфта DN110", "supplierName": "Муфта ПВХ соединительная DN110", "supplierSku": "DEMO-302", "quantity": 12, "unit": "шт.", "unitPriceKopecks": 26500, "lineTotalKopecks": 318000, "shippingEta": "2–3 рабочих дня после оплаты", "status": "matched"},
+    {"id": 3, "clientName": "Клапан обратный DN110", "supplierName": "Клапан обратный канализационный DN110", "supplierSku": "DEMO-303", "quantity": 1, "unit": "шт.", "unitPriceKopecks": 862100, "lineTotalKopecks": 862100, "shippingEta": "5–7 рабочих дней после оплаты", "status": "matched"}
+  ]
+}

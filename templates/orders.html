@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Мои заявки · plazma{% endblock %}
+{% block content %}
+<section class="page-heading page-heading-list">
+  <div>
+    <div class="eyebrow">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+    <h1>Мои заявки</h1>
+    <p class="lead">Статусы обработки и первые позиции в каждой заявке.</p>
+  </div>
+  <div class="heading-meta"><span class="live-dot"></span>Демонстрационный режим</div>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-label">Всего заявок</span><strong>{{ total_orders }}</strong><span class="stat-note">в кабинете</span></div>
+  <div class="stat-card"><span class="stat-label">В обработке</span><strong>{{ orders|selectattr('status', 'equalto', 'processing')|list|length + orders|selectattr('status', 'equalto', 'new')|list|length }}</strong><span class="stat-note">среди результатов</span></div>
+  <div class="stat-card"><span class="stat-label">Ожидают оплаты</span><strong>{{ orders|selectattr('status', 'equalto', 'awaiting_payment')|list|length }}</strong><span class="stat-note">среди результатов</span></div>
+</section>
+
+<form class="order-search" action="{{ url_for('orders') }}" method="get" role="search">
+  <label class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input type="search" name="q" value="{{ query }}" placeholder="Найти по комментарию или товару" aria-label="Поиск по комментариям и товарам"><button class="search-submit" type="submit">Найти</button></label>
+  {% if query %}<a class="search-clear" href="{{ url_for('orders') }}">Сбросить</a>{% endif %}
+</form>
+
+<div class="section-caption"><h2>{% if query %}Результаты поиска{% else %}Последние заявки{% endif %}</h2><span class="caption-count">{{ orders|length }} из {{ total_orders }}</span></div>
+{% if orders %}
+<section class="order-list">
+{% for order in orders %}
+  <a class="order-card" href="{{ url_for('order_detail', order_number=order.number) }}">
+    <div class="order-card-main">
+      <div class="order-number">Заявка <strong>№ {{ order.number }}</strong></div>
+      {% if order.user_comment %}<p class="order-user-comment" title="{{ order.user_comment }}">{{ order.user_comment }}</p>{% endif %}
+      <div class="order-preview">
+        {% for item in order.preview_items %}<span class="preview-item">{{ item.clientName }}{% if item.quantity %}<span class="preview-quantity"> · {{ item.quantity }} {{ item.unit }}</span>{% endif %}</span>{% endfor %}
+        {% if order.total_count > 4 %}<span class="preview-more">и ещё {{ order.total_count - 4 }} {{ item_word(order.total_count - 4) }}</span>{% endif %}
+      </div>
+      <div class="order-card-details">Всего {{ order.total_count }} {{ order.items_word }}<span class="detail-separator">·</span>Подобрано {{ order.matched_count }} из {{ order.total_count }}</div>
+    </div>
+    <div class="order-card-status"><span class="status-pill {{ order.status_tone }}"><i></i>{{ order.status_label }}</span>{% if order.status == 'processing' %}<span class="mini-progress"><span style="width: {{ order.matched_count / order.total_count * 100 }}%"></span></span>{% endif %}</div>
+    <div class="order-card-total">{% if order.matched_count %}<strong>{{ '{:,.0f}'.format(order.estimated_total_kopecks / 100).replace(',', ' ') }} ₽</strong><span>{% if order.can_download_act %}оплачено{% elif order.can_download_invoice %}итого{% else %}предварительно{% endif %}</span>{% else %}<strong class="muted-value">—</strong><span>сумма уточняется</span>{% endif %}</div>
+    <span class="card-arrow">↗</span>
+  </a>
+{% endfor %}
+</section>
+{% else %}
+<div class="empty-search"><strong>Ничего не найдено</strong><p>Попробуйте изменить поисковый запрос или сбросить фильтр.</p></div>
+{% endif %}
+<div class="demo-note"><span class="demo-icon">✦</span><div><strong>Демонстрационные данные</strong><p>Нажмите на заявку, чтобы посмотреть позиции, историю и доступные действия. Данные сохраняются только до перезапуска приложения.</p></div></div>
+{% endblock %}

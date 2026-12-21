@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Заявка № {{ order.number }} · plazma{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('orders') }}">← Все заявки</a>
+<section class="page-heading detail-heading">
+  <div>
+    <div class="eyebrow">ДЕМО-ЗАЯВКА</div>
+    <h1>Заявка № {{ order.number }}</h1>
+  </div>
+  <div class="detail-actions">
+    {% if order.can_download_invoice %}<a class="button button-primary" href="{{ url_for('download_invoice', order_number=order.number) }}">Скачать счёт <span>↓</span></a>{% endif %}
+    {% if order.can_download_act %}<a class="button button-primary" href="{{ url_for('download_act', order_number=order.number) }}">Скачать акт <span>↓</span></a>{% endif %}
+    {% if order.number == '853933' %}<a class="payer-inline-link" href="{{ url_for('payer_details') }}">Реквизиты плательщика →</a>{% endif %}
+    {% if order.status == 'processing' and order.matched_count < order.total_count %}
+    <details class="action-details"><summary class="button button-secondary">Прервать подбор и выставить счёт</summary><form class="action-popover" method="post" action="{{ url_for('interrupt_order', order_number=order.number) }}"><label for="interrupt-comment">Комментарий <span>(необязательно)</span></label><textarea id="interrupt-comment" name="comment" rows="2" maxlength="500" placeholder="Почему решили прервать подбор?"></textarea><button class="button button-secondary" type="submit">Прервать и выставить счёт</button></form></details>
+    {% endif %}
+    {% if order.status not in ['paid', 'cancelled'] and order.paymentStatus != 'paid' %}
+    <details class="action-details"><summary class="button button-quiet">Отменить заявку</summary><form class="action-popover" method="post" action="{{ url_for('cancel_order', order_number=order.number) }}"><label for="cancel-comment">Комментарий <span>(необязательно)</span></label><textarea id="cancel-comment" name="comment" rows="2" maxlength="500" placeholder="Причина отмены"></textarea><button class="button button-danger" type="submit">Подтвердить отмену</button></form></details>
+    {% endif %}
+  </div>
+</section>
+
+<section class="user-comment-card">
+  <form method="post" action="{{ url_for('update_user_comment', order_number=order.number) }}">
+    <label for="user-comment">Комментарий к заявке</label>
+    <p>Добавьте короткое пояснение, чтобы не путать заявки между собой.</p>
+    <div class="user-comment-controls"><input id="user-comment" name="user_comment" type="text" maxlength="500" value="{{ order.user_comment }}" placeholder="Например, для ремонта ванны"><button class="button button-primary" type="submit">Сохранить</button></div>
+  </form>
+</section>
+
+<section class="overview-grid">
+  <div class="progress-banner overview-banner {% if order.paymentStatus == 'paid' %}success-banner{% elif order.status == 'interrupted' or (order.status == 'awaiting_payment' and order.payment_reason == 'interrupted') %}warning-banner{% elif order.status == 'new' %}neutral-banner{% elif order.status in ['awaiting_payment'] %}success-banner{% elif order.status == 'cancelled' %}cancelled-banner{% endif %}">
+    <div class="progress-banner-top">
+      <div>
+        {% if order.paymentStatus == 'paid' %}
+          <span class="banner-kicker">ЗАЯВКА ОПЛАЧЕНА</span><h2>Оплата получена</h2><p>Для оплаченной заявки доступен учебный акт.</p>
+        {% elif order.status == 'processing' %}
+          <span class="banner-kicker">ТЕКУЩИЙ ЭТАП</span><h2>Подбираем товары у поставщиков</h2><p>Можно отправить отдельный товар на переподбор.</p>
+        {% elif order.status == 'new' %}
+          <span class="banner-kicker">СЛЕДУЮЩИЙ ШАГ</span><h2>Заявка ожидает обработки</h2><p>Мы проверим позиции и начнём подбирать предложения поставщиков.</p>
+        {% elif order.status == 'interrupted' %}
+          <span class="banner-kicker">ПОДБОР ОСТАНОВЛЕН</span><h2>Подбор прерван пользователем</h2><p>Можно скачать счёт на найденные позиции или отправить товар на переподбор.</p>
+        {% elif order.status == 'awaiting_payment' and order.payment_reason == 'interrupted' %}
+          <span class="banner-kicker">СЛЕДУЮЩИЙ ШАГ</span><h2>Пользователь прервал подбор</h2><p>Счёт выставлен только на подобранные позиции. Остальные товары не включены.</p>
+        {% elif order.status == 'awaiting_payment' %}
+          <span class="banner-kicker">СЛЕДУЮЩИЙ ШАГ</span><h2>Предложение готово к оплате</h2><p>Все позиции подобраны. Проверьте состав заявки и скачайте счёт.</p>
+        {% else %}
+          <span class="banner-kicker">ЗАЯВКА ЗАКРЫТА</span><h2>Заявка отменена</h2><p>Подбор и дальнейшая обработка по этой заявке остановлены.</p>
+        {% endif %}
+      </div>
+      <div class="progress-number"><strong>{{ order.matched_count }}/{{ order.total_count }}</strong><span>позиций подобрано</span></div>
+    </div>
+    <div class="wide-progress"><span style="width: {{ (order.matched_count / order.total_count * 100) if order.total_count else 0 }}%"></span></div>
+    {% if order.status in ['processing', 'new'] and order.paymentStatus != 'paid' %}<div class="progress-foot"><span>Заявка получена</span><span>Подбор товаров</span><span>Предложение и счёт</span></div>{% endif %}
+  </div>
+
+  <section class="summary-card overview-summary">
+    <div class="summary-kicker">{% if order.pending_items %}ПРОМЕЖУТОЧНЫЙ ИТОГ ПО ЗАЯВКЕ{% else %}ИТОГ ПО ЗАЯВКЕ{% endif %}</div>
+    <div class="summary-total">{{ '{:,.0f}'.format(order.estimated_total_kopecks / 100).replace(',', ' ') }} ₽</div>
+    <div class="summary-label">по {{ order.matched_count }} подобранным {{ order.matched_word }}</div>
+    {% if order.pending_items %}<div class="summary-warning"><span>!</span><p>Итог может измениться после завершения подбора.</p></div>{% endif %}
+    {% if order.paymentStatus == 'paid' %}<div class="summary-row payment-row"><span>Оплата</span><b class="green-text">Оплачено</b></div>{% endif %}
+  </section>
+</section>
+
+<div class="detail-grid">
+  <div class="items-column">
+    <div class="section-caption items-caption"><div><h2>Подобранные товары</h2><p>Предложения поставщиков по вашей заявке</p></div><span class="caption-count success-count">{{ order.matched_count }} {{ order.matched_word }}</span></div>
+    <section class="items-list">
+      {% for item in order.matched_items %}
+      <article class="item-card matched-item">
+        <div class="item-index">{{ '%02d'|format(loop.index) }}</div>
+        <div class="item-copy">
+          <div class="item-label">Ваша позиция</div><h3>{{ item.clientName }}</h3>
+          <div class="match-line"><span class="match-arrow">↳</span><div><span class="item-label">Предложение поставщика <b>{{ item.supplierSku }}</b></span><a class="catalog-product-link" href="{{ url_for('catalog_product', item_id=item.id) }}?name={{ item.supplierName|urlencode }}&sku={{ item.supplierSku|urlencode }}" target="_blank" rel="noopener noreferrer">{{ item.supplierName }} <span aria-hidden="true">↗</span></a></div></div>
+          <div class="item-meta"><span>Отгрузка: <b>{{ item.shippingEta }}</b></span></div>
+          {% if order.status not in ['paid', 'cancelled'] and order.paymentStatus != 'paid' %}
+          <details class="repick-details"><summary class="button button-secondary repick-trigger">Переподобрать этот товар</summary><form class="repick-form" method="post" action="{{ url_for('repick_item', order_number=order.number, item_id=item.id) }}"><label for="repick-comment-{{ item.id }}">Комментарий <span>(необязательно)</span></label><textarea id="repick-comment-{{ item.id }}" name="comment" rows="2" maxlength="500" placeholder="Почему товар нужно подобрать заново?"></textarea><button class="button button-secondary" type="submit">Отправить на переподбор</button></form></details>
+          {% endif %}
+        </div>
+        <div class="item-quantity"><strong>{{ item.quantity }}</strong><span>{{ item.unit }}</span></div>
+        <div class="item-price"><strong>{{ '{:,.0f}'.format(item.unitPriceKopecks / 100).replace(',', ' ') }} ₽</strong><span>за единицу</span><b>{{ '{:,.0f}'.format(item.lineTotalKopecks / 100).replace(',', ' ') }} ₽</b></div>
+      </article>
+      {% endfor %}
+    </section>
+    {% if order.matched_items %}<div class="items-subtotal"><span>Итого по подобранным товарам</span><strong>{{ '{:,.0f}'.format(order.estimated_total_kopecks / 100).replace(',', ' ') }} ₽</strong></div>{% endif %}
+    {% if order.pending_items %}
+    <div class="section-caption pending-caption"><div><h2>{% if order.status in ['new', 'processing'] %}Ожидают подбора{% else %}Не подобраны{% endif %}</h2><p>{% if order.status in ['new', 'processing'] %}Исходные позиции, для которых ещё нет предложения{% else %}Исходные позиции, для которых не было предложения{% endif %}</p></div><span class="caption-count pending-count">{{ order.pending_items|length }} {{ order.pending_word }}</span></div>
+    <section class="items-list pending-list">
+      {% for item in order.pending_items %}
+      <article class="item-card pending-item"><div class="item-index">{{ '%02d'|format(loop.index + order.matched_count) }}</div><div class="item-copy"><div class="item-label">Ваша позиция</div><h3>{{ item.clientName }}</h3>{% if item.repickCount %}<div class="pending-note"><span>↻</span><span>Отправлено на переподбор</span>{% if item.repickComment %}<span class="repick-reason">Комментарий: {{ item.repickComment }}</span>{% endif %}</div>{% else %}<div class="pending-note"><span>◷</span><span>Предложение поставщика появится здесь после подбора</span></div>{% endif %}</div><div class="item-quantity"><strong>{{ item.quantity }}</strong><span>{{ item.unit }}</span></div><div class="item-price pending-price"><strong>—</strong><span>цена уточняется</span></div></article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </div>
+  <aside class="history-column">
+    <section class="history-section history-aside"><div class="section-caption"><div><h2>История заявки</h2><p>Новые события сверху</p></div><span class="caption-count">{{ order.history|length }}</span></div><div class="history-list">{% for event in order.history %}<article class="history-event"><span class="history-marker"></span><div class="history-copy"><strong>{{ event.title }}</strong><span class="history-date">{{ event.display_time }}</span>{% if event.comment %}<p class="history-comment">Комментарий: {{ event.comment }}</p>{% endif %}</div><span class="history-duration">{{ event.duration }}</span></article>{% endfor %}</div></section>
+  </aside>
+</div>
+{% endblock %}

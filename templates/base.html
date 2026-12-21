@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Кабинет покупателя{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="{{ url_for('orders') }}">
+        <span class="brand-mark">P</span>
+        <span>plazma<span class="brand-dot">.</span></span>
+      </a>
+      <div class="topbar-caption">Кабинет покупателя</div>
+      <a class="profile profile-link" href="{{ url_for('payer_details') }}"><span class="profile-avatar">У</span><span class="profile-name">Учебный покупатель</span><span class="chevron">⌄</span></a>
+    </div>
+  </header>
+  <main class="shell">{% block content %}{% endblock %}</main>
+  <footer class="shell footer"><span>Учебный прототип</span><span>Все реквизиты вымышлены и не предназначены для реальных платежей</span></footer>
+</body>
+</html>

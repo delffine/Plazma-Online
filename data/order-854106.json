@@ -1,0 +1,27 @@
+{
+  "number": "854106",
+  "status": "awaiting_payment",
+  "payment_reason": "interrupted",
+  "paymentStatus": "unpaid",
+  "currency": "RUB",
+  "user_comment": "Для ремонта объекта Улица 25",
+  "payer": {
+    "name": "ООО Учебный покупатель",
+    "inn": "0000000000",
+    "kpp": "000000000",
+    "address": "Учебный адрес, дом 0",
+    "email": "buyer@example.com",
+    "phone": "+7 (000) 000-00-00",
+    "bank": "Учебный банк",
+    "account": "40702810000000000000",
+    "correspondent_account": "30101810000000000000",
+    "bik": "000000000",
+    "isFictional": true
+  },
+  "items": [
+    {"id": 1, "clientName": "Труба НПВХ SN4 DN110, 3 м", "supplierName": "Труба ПВХ SN4 DN110, 3000 мм", "supplierSku": "DEMO-201", "quantity": 20, "unit": "шт.", "unitPriceKopecks": 203800, "lineTotalKopecks": 4076000, "shippingEta": "2–3 рабочих дня после оплаты", "status": "matched"},
+    {"id": 2, "clientName": "Отвод DN110 45°", "supplierName": "Отвод ПВХ DN110, 45°", "supplierSku": "DEMO-202", "quantity": 8, "unit": "шт.", "unitPriceKopecks": 41000, "lineTotalKopecks": 328000, "shippingEta": "2–3 рабочих дня после оплаты", "status": "matched"},
+    {"id": 3, "clientName": "Тройник DN110 45°", "supplierName": null, "supplierSku": null, "quantity": 4, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"},
+    {"id": 4, "clientName": "Заглушка DN110", "supplierName": null, "supplierSku": null, "quantity": 4, "unit": "шт.", "unitPriceKopecks": null, "lineTotalKopecks": null, "shippingEta": null, "status": "pending"}
+  ]
+}
