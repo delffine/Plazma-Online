@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 import json
+import os
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
@@ -13,8 +14,9 @@ from app.pdf_documents import build_act_pdf, build_invoice_pdf
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
+ROOT_PATH = os.getenv("ROOT_PATH", "").rstrip("/")
 
-app = FastAPI(title="Кабинет покупателя")
+app = FastAPI(title="Кабинет покупателя", root_path=os.getenv("ROOT_PATH", ""))
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
@@ -255,7 +257,7 @@ async def order_detail(request: Request, order_number: str):
 async def update_user_comment(order_number: str, user_comment: str = Form(default="")):
     order = get_order(order_number)
     order["user_comment"] = user_comment.strip()[:500]
-    return RedirectResponse(url=f"/orders/{order_number}", status_code=303)
+    return RedirectResponse(url=f"{ROOT_PATH}/orders/{order_number}", status_code=303)
 
 
 @app.get("/catalog/products/{item_id}", name="catalog_product")
@@ -279,7 +281,7 @@ async def interrupt_order(order_number: str, comment: str = Form(default="")):
             add_history(order, "Ожидает оплаты")
         else:
             add_history(order, "Подбор прерван пользователем", comment)
-    return RedirectResponse(url=f"/orders/{order_number}", status_code=303)
+    return RedirectResponse(url=f"{ROOT_PATH}/orders/{order_number}", status_code=303)
 
 
 @app.post("/orders/{order_number}/cancel")
@@ -288,7 +290,7 @@ async def cancel_order(order_number: str, comment: str = Form(default="")):
     if order["status"] not in {"paid", "cancelled"} and order.get("paymentStatus") != "paid":
         order["status"] = "cancelled"
         add_history(order, "Заявка отменена", comment)
-    return RedirectResponse(url=f"/orders/{order_number}", status_code=303)
+    return RedirectResponse(url=f"{ROOT_PATH}/orders/{order_number}", status_code=303)
 
 
 @app.post("/orders/{order_number}/items/{item_id}/repick", name="repick_item")
@@ -317,7 +319,7 @@ async def repick_item(
     order["paymentStatus"] = "unpaid"
     order.pop("payment_reason", None)
     add_history(order, f"Позиция «{item['clientName']}» отправлена на переподбор", comment)
-    return RedirectResponse(url=f"/orders/{order_number}", status_code=303)
+    return RedirectResponse(url=f"{ROOT_PATH}/orders/{order_number}", status_code=303)
 
 
 @app.get("/orders/{order_number}/invoice")
