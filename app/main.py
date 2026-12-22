@@ -1,3 +1,9 @@
+"""Веб-приложение демонстрационного кабинета покупателя.
+
+Модуль загружает учебные заявки, подготавливает данные для страниц,
+обрабатывает действия пользователя и предоставляет документы PDF.
+"""
+
 from copy import deepcopy
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -22,6 +28,7 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
 def item_word(count: int) -> str:
+    """Возвращает правильную русскую форму слова «позиция» для числа."""
     if 11 <= count % 100 <= 14:
         return "позиций"
     return {1: "позиция", 2: "позиции", 3: "позиции", 4: "позиции"}.get(
@@ -33,7 +40,7 @@ templates.env.globals["item_word"] = item_word
 
 
 def initial_history(order: dict[str, Any]) -> list[dict[str, str]]:
-    """Build illustrative sample events; timestamps are demo data, not audit records."""
+    """Создаёт примеры событий для истории; это демонстрационные, не аудиторские данные."""
     status = order["status"]
     matched = sum(item["status"] == "matched" for item in order["items"])
     total = len(order["items"])
@@ -81,6 +88,7 @@ def initial_history(order: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def load_order(path: Path) -> dict[str, Any]:
+    """Загружает заявку из JSON и подготавливает её комментарий и историю."""
     with path.open("r", encoding="utf-8") as file:
         order = json.load(file)
     order.setdefault("user_comment", "")
@@ -95,6 +103,7 @@ ORDERS: dict[str, dict[str, Any]] = {
 
 
 def format_duration(start: datetime, end: datetime) -> str:
+    """Форматирует промежуток времени в днях, часах и минутах."""
     total_minutes = max(0, int((end - start).total_seconds() // 60))
     days, remainder = divmod(total_minutes, 1440)
     hours, minutes = divmod(remainder, 60)
@@ -109,6 +118,7 @@ def format_duration(start: datetime, end: datetime) -> str:
 
 
 def prepare_order(order: dict[str, Any]) -> dict[str, Any]:
+    """Создаёт копию заявки с вычисленными данными для отображения."""
     result = deepcopy(order)
     matched = [item for item in result["items"] if item["status"] == "matched"]
     pending = [item for item in result["items"] if item["status"] != "matched"]
@@ -153,6 +163,7 @@ def prepare_order(order: dict[str, Any]) -> dict[str, Any]:
 
 
 def status_label(status: str, order: dict[str, Any]) -> str:
+    """Преобразует внутренний статус заявки в подпись для интерфейса."""
     if status == "cancelled":
         return "Отмена"
     if order.get("paymentStatus") == "paid":
@@ -170,6 +181,7 @@ def status_label(status: str, order: dict[str, Any]) -> str:
 
 
 def status_tone(status: str, order: dict[str, Any]) -> str:
+    """Выбирает визуальный тип оформления для статуса заявки."""
     if status == "cancelled":
         return "muted"
     if order.get("paymentStatus") == "paid":
@@ -183,6 +195,7 @@ def status_tone(status: str, order: dict[str, Any]) -> str:
 
 
 def decorate(order: dict[str, Any]) -> dict[str, Any]:
+    """Подготавливает заявку и добавляет подпись и стиль её статуса."""
     result = prepare_order(order)
     result["status_label"] = status_label(result["status"], result)
     result["status_tone"] = status_tone(result["status"], result)
@@ -190,6 +203,7 @@ def decorate(order: dict[str, Any]) -> dict[str, Any]:
 
 
 def add_history(order: dict[str, Any], title: str, comment: str = "") -> None:
+    """Добавляет в историю заявки событие с текущим временем и комментарием."""
     order.setdefault("history", []).append(
         {
             "title": title,
@@ -200,6 +214,7 @@ def add_history(order: dict[str, Any], title: str, comment: str = "") -> None:
 
 
 def get_order(order_number: str) -> dict[str, Any]:
+    """Возвращает заявку по номеру или поднимает HTTP-ошибку 404."""
     order = ORDERS.get(order_number)
     if order is None:
         raise HTTPException(status_code=404, detail="Заявка не найдена")
@@ -208,11 +223,13 @@ def get_order(order_number: str) -> dict[str, Any]:
 
 @app.get("/health", name="health")
 async def health():
+    """Возвращает состояние сервиса для проверки его доступности."""
     return {"status": "ok"}
 
 
 @app.get("/", name="orders")
 async def orders_page(request: Request, q: str = ""):
+    """Показывает список заявок с поиском по комментариям и названиям товаров."""
     query = q.strip()[:100]
     orders = [decorate(order) for order in ORDERS.values()]
     if query:
@@ -236,6 +253,7 @@ async def orders_page(request: Request, q: str = ""):
 
 @app.get("/payer", name="payer_details")
 async def payer_details(request: Request):
+    """Отображает учебные платёжные реквизиты покупателя."""
     sample_order = next(iter(ORDERS.values()))
     return templates.TemplateResponse(
         request=request,
@@ -246,6 +264,7 @@ async def payer_details(request: Request):
 
 @app.get("/orders/{order_number}", name="order_detail")
 async def order_detail(request: Request, order_number: str):
+    """Показывает подробную информацию о заявке и её истории."""
     return templates.TemplateResponse(
         request=request,
         name="order_detail.html",
@@ -255,6 +274,7 @@ async def order_detail(request: Request, order_number: str):
 
 @app.post("/orders/{order_number}/comment")
 async def update_user_comment(order_number: str, user_comment: str = Form(default="")):
+    """Сохраняет комментарий покупателя и возвращает на страницу заявки."""
     order = get_order(order_number)
     order["user_comment"] = user_comment.strip()[:500]
     return RedirectResponse(url=f"{ROOT_PATH}/orders/{order_number}", status_code=303)
@@ -262,6 +282,7 @@ async def update_user_comment(order_number: str, user_comment: str = Form(defaul
 
 @app.get("/catalog/products/{item_id}", name="catalog_product")
 async def catalog_product(request: Request, item_id: int, name: str = "", sku: str = ""):
+    """Отображает карточку товара по переданным сведениям каталога."""
     return templates.TemplateResponse(
         request=request,
         name="catalog_product.html",
@@ -271,6 +292,7 @@ async def catalog_product(request: Request, item_id: int, name: str = "", sku: s
 
 @app.post("/orders/{order_number}/interrupt")
 async def interrupt_order(order_number: str, comment: str = Form(default="")):
+    """Прерывает подбор и при наличии подобранных товаров переводит заявку к оплате."""
     order = get_order(order_number)
     if order["status"] == "processing" and order.get("paymentStatus") != "paid":
         matched = any(item["status"] == "matched" for item in order["items"])
@@ -286,6 +308,7 @@ async def interrupt_order(order_number: str, comment: str = Form(default="")):
 
 @app.post("/orders/{order_number}/cancel")
 async def cancel_order(order_number: str, comment: str = Form(default="")):
+    """Отменяет ещё не оплаченную заявку и записывает событие в историю."""
     order = get_order(order_number)
     if order["status"] not in {"paid", "cancelled"} and order.get("paymentStatus") != "paid":
         order["status"] = "cancelled"
@@ -299,6 +322,7 @@ async def repick_item(
     item_id: int,
     comment: str = Form(default=""),
 ):
+    """Возвращает подобранную позицию в ожидание и запускает её переподбор."""
     order = get_order(order_number)
     if order["status"] in {"cancelled", "paid"} or order.get("paymentStatus") == "paid":
         raise HTTPException(status_code=409, detail="Для закрытой заявки переподбор недоступен")
@@ -324,6 +348,7 @@ async def repick_item(
 
 @app.get("/orders/{order_number}/invoice")
 async def download_invoice(order_number: str):
+    """Формирует и возвращает PDF-счёт, если для заявки он доступен."""
     order = get_order(order_number)
     if not prepare_order(order)["can_download_invoice"]:
         raise HTTPException(status_code=403, detail="Счёт для этой заявки сейчас недоступен")
@@ -337,6 +362,7 @@ async def download_invoice(order_number: str):
 
 @app.get("/orders/{order_number}/act")
 async def download_act(order_number: str):
+    """Формирует и возвращает PDF-акт для оплаченной заявки."""
     order = get_order(order_number)
     prepared = prepare_order(order)
     if not prepared["can_download_act"]:

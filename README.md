@@ -213,7 +213,7 @@ sudo systemctl restart plazma-tz.service
 curl -fsS https://delffine.ru/plazma_tz/health
 ```
 
-При изменении конфигурации Nginx перед reload всегда проверьте её командой `sudo nginx -t`. Также доступен `Dockerfile` для сред, где приложение разворачивается в контейнере; `start.sh` запускает Uvicorn с переменными `PORT` и `WEB_CONCURRENCY`.
+При изменении конфигурации Nginx перед reload всегда проверьте её командой `sudo nginx -t`. Скрипт `start.sh` запускает Uvicorn с переменными `PORT` и `WEB_CONCURRENCY`.
 
 ## Архитектура
 

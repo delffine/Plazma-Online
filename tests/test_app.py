@@ -1,3 +1,9 @@
+"""Автоматические проверки веб-приложения и генерации PDF-документов.
+
+Тесты проверяют отображение заявок, пользовательские действия и корректность
+содержимого формируемых учебных документов.
+"""
+
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
@@ -14,11 +20,13 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
 def extract_pdf_text(content: bytes) -> str:
+    """Извлекает текст со всех страниц PDF и нормализует пробелы."""
     raw_text = " ".join(page.extract_text() or "" for page in PdfReader(BytesIO(content)).pages)
     return " ".join(raw_text.split())
 
 
 def test_all_demo_data_is_valid_and_uses_one_buyer():
+    """Проверяет целостность демонстрационных заявок и единые данные покупателя."""
     paths = sorted(DATA_DIR.glob("order-*.json"))
     assert len(paths) >= 3
     payer_names = set()
@@ -31,6 +39,7 @@ def test_all_demo_data_is_valid_and_uses_one_buyer():
 
 
 def test_dashboard_searches_user_comments_and_both_item_names():
+    """Проверяет поиск на главной странице по комментариям и названиям товаров."""
     assert client.get("/").status_code == 200
     comment_results = client.get("/", params={"q": "улица 67"})
     assert "854017" in comment_results.text
@@ -43,6 +52,7 @@ def test_dashboard_searches_user_comments_and_both_item_names():
 
 
 def test_order_detail_has_item_workflow_summary_history_and_separate_payer_link():
+    """Проверяет состав страницы заявки и отсутствие реквизитов плательщика."""
     response = client.get("/orders/853933")
     assert response.status_code == 200
     assert "Подобранные товары" in response.text
@@ -55,6 +65,7 @@ def test_order_detail_has_item_workflow_summary_history_and_separate_payer_link(
 
 
 def test_finished_order_labels_unmatched_items_as_not_matched():
+    """Проверяет подписи позиций без предложения в завершённой заявке."""
     response = client.get("/orders/854106")
     assert response.status_code == 200
     assert "Не подобраны" in response.text
@@ -63,6 +74,7 @@ def test_finished_order_labels_unmatched_items_as_not_matched():
 
 
 def test_payer_page_contains_fictional_complete_payer_details():
+    """Проверяет страницу с полными вымышленными реквизитами покупателя."""
     response = client.get("/payer")
     assert response.status_code == 200
     assert "ООО Учебный покупатель" in response.text
@@ -71,6 +83,7 @@ def test_payer_page_contains_fictional_complete_payer_details():
 
 
 def test_invoice_is_order_specific_and_contains_complete_supplier_details():
+    """Проверяет содержание счёта для заявки и реквизиты поставщика."""
     order = ORDERS["854082"]
     text = extract_pdf_text(build_invoice_pdf(order))
     assert "Заявка № 854082" in text
@@ -86,6 +99,7 @@ def test_invoice_is_order_specific_and_contains_complete_supplier_details():
 
 
 def test_partial_invoice_excludes_unmatched_items_and_uses_matched_total():
+    """Проверяет, что частичный счёт включает только подобранные товары."""
     text = extract_pdf_text(build_invoice_pdf(ORDERS["853933"]))
     assert "131 786,00 ₽" in text
     assert "Тройник DN160/110 45°" not in text
@@ -93,6 +107,7 @@ def test_partial_invoice_excludes_unmatched_items_and_uses_matched_total():
 
 
 def test_long_invoice_splits_across_pages_without_losing_rows_or_total():
+    """Проверяет перенос длинного счёта на страницы без потери строк и суммы."""
     order = deepcopy(ORDERS["854082"])
     order["number"] = "MULTIPAGE-TEST"
     order["items"] = [
@@ -117,6 +132,7 @@ def test_long_invoice_splits_across_pages_without_losing_rows_or_total():
 
 
 def test_paid_act_contains_both_parties_complete_details_and_order_rows():
+    """Проверяет акт для оплаченной заявки и сведения обеих сторон."""
     order = ORDERS["854124"]
     text = extract_pdf_text(build_act_pdf(order))
     assert "АКТ ПРИЁМА-ПЕРЕДАЧИ ТОВАРОВ" in text
@@ -134,6 +150,7 @@ def test_paid_act_contains_both_parties_complete_details_and_order_rows():
 
 
 def test_document_routes_block_invalid_actions_and_stream_pdf():
+    """Проверяет ограничения загрузки документов и выдачу PDF-файла."""
     assert client.get("/orders/854124/invoice").status_code == 403
     assert client.get("/orders/854082/act").status_code == 403
     assert client.get("/orders/853933/invoice").status_code == 403
@@ -145,6 +162,7 @@ def test_document_routes_block_invalid_actions_and_stream_pdf():
 
 
 def test_interrupt_moves_order_to_payment_and_generates_partial_invoice():
+    """Проверяет прерывание подбора, запись истории и создание частичного счёта."""
     order = ORDERS["853933"]
     old_status = order["status"]
     old_history = deepcopy(order["history"])
@@ -170,6 +188,7 @@ def test_interrupt_moves_order_to_payment_and_generates_partial_invoice():
 
 
 def test_comment_can_be_saved_and_searched():
+    """Проверяет сохранение комментария к заявке и его поиск на главной."""
     order = ORDERS["853933"]
     old_comment = order.get("user_comment", "")
     try:
@@ -182,6 +201,7 @@ def test_comment_can_be_saved_and_searched():
 
 
 def test_interrupted_demo_order_is_awaiting_payment_with_warning_banner():
+    """Проверяет состояние прерванной заявки и предупреждение в интерфейсе."""
     order = ORDERS["854106"]
     assert order["status"] == "awaiting_payment"
     assert order["payment_reason"] == "interrupted"
@@ -194,6 +214,7 @@ def test_interrupted_demo_order_is_awaiting_payment_with_warning_banner():
 
 
 def test_health_and_every_demo_detail_page():
+    """Проверяет health-эндпоинт и страницы всех демонстрационных заявок."""
     assert client.get("/health").json() == {"status": "ok"}
     for number in ORDERS:
         assert client.get(f"/orders/{number}").status_code == 200
