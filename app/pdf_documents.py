@@ -1,4 +1,9 @@
-"""Генерация учебных счетов и актов из данных конкретной заявки."""
+"""Формирование демонстрационных PDF-счетов и актов по данным заявок.
+
+Модуль содержит функции форматирования сумм, реквизитов и товарных позиций,
+а также компоновки страниц. Создаваемые документы учебные и не предназначены
+для реальной оплаты или юридически значимого использования.
+"""
 
 from datetime import datetime
 from io import BytesIO
@@ -49,6 +54,7 @@ SUPPLIER = {
 
 
 def register_font(name: str, package_key: str) -> None:
+    """Регистрирует встроенный шрифт, если он ещё не зарегистрирован."""
     if name not in pdfmetrics.getRegisteredFontNames():
         pdfmetrics.registerFont(TTFont(name, BytesIO(pymupdf_fonts.myfont(package_key))))
 
@@ -58,11 +64,13 @@ register_font("NotoSans-Bold", "notosbo")
 
 
 def money(kopecks: int | None) -> str:
+    """Преобразует сумму в копейках в строку с рублями и копейками."""
     rubles, cents = divmod(int(kopecks or 0), 100)
     return f"{rubles:,}".replace(",", " ") + f",{cents:02d} ₽"
 
 
 def style_sheet() -> dict[str, ParagraphStyle]:
+    """Создаёт набор типографических стилей для PDF-документов."""
     styles = getSampleStyleSheet()
     return {
         "body": ParagraphStyle(
@@ -109,17 +117,20 @@ def style_sheet() -> dict[str, ParagraphStyle]:
 
 
 def p(text: str, style: ParagraphStyle) -> Paragraph:
+    """Создаёт абзац ReportLab, предварительно экранируя текст для разметки."""
     safe_text = (text or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br/>")
     return Paragraph(safe_text, style)
 
 
 def money_p(value: int | None, styles: dict[str, ParagraphStyle], bold: bool = False) -> Paragraph:
+    """Создаёт абзац с отформатированной суммой и подходящим стилем."""
     return p(money(value), styles["item" if bold else "right_small"])
 
 
 def format_party(
     party: dict[str, str], styles: dict[str, ParagraphStyle], *, full: bool
 ) -> list[Paragraph]:
+    """Формирует абзацы с названием стороны и, при необходимости, реквизитами."""
     values = [p(party.get("name", ""), styles["item"])]
     if full:
         values.append(p(f"ИНН {party.get('inn', '—')}  ·  КПП {party.get('kpp', '—')}", styles["small"]))
@@ -144,6 +155,7 @@ def party_box(
     full: bool,
     width: float = CONTENT_WIDTH,
 ) -> Table:
+    """Создаёт табличный блок с названием стороны и её реквизитами."""
     if title.startswith("Плательщик: "):
         content = [p(title, styles["item"])]
     else:
@@ -161,6 +173,7 @@ def party_box(
 
 
 def header_footer(canvas, doc):
+    """Рисует верхнюю полосу, нижний разделитель, предупреждение и номер страницы."""
     canvas.saveState()
     canvas.setFillColor(GREEN)
     canvas.rect(0, PAGE_HEIGHT - 7, PAGE_WIDTH, 7, fill=1, stroke=0)
@@ -174,6 +187,7 @@ def header_footer(canvas, doc):
 
 
 def document_template() -> PageTemplate:
+    """Создаёт шаблон страницы с областью содержимого и колонтитулами."""
     frame = Frame(
         LEFT, 34 * mm, CONTENT_WIDTH, PAGE_HEIGHT - 45 * mm,
         id="main", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0,
@@ -182,6 +196,7 @@ def document_template() -> PageTemplate:
 
 
 def item_table(items: list[dict[str, Any]], styles: dict[str, ParagraphStyle]) -> Table:
+    """Строит таблицу товаров с поставщиками, количеством, ценами и суммами."""
     rows = [[
         p("№", styles["small_bold"]),
         p("Позиция покупателя / предложение поставщика", styles["small_bold"]),
@@ -220,6 +235,7 @@ def item_table(items: list[dict[str, Any]], styles: dict[str, ParagraphStyle]) -
 
 
 def payer_full_details(payer: dict[str, Any]) -> dict[str, str]:
+    """Возвращает реквизиты плательщика, подставляя текст для пустых полей."""
     return {
         **payer,
         "phone": payer.get("phone", "Не указан"),
@@ -231,6 +247,7 @@ def payer_full_details(payer: dict[str, Any]) -> dict[str, str]:
 
 
 def build_document(order: dict[str, Any], *, kind: str) -> bytes:
+    """Собирает учебный PDF-счёт или акт по данным заявки."""
     if kind not in {"invoice", "act"}:
         raise ValueError("kind must be invoice or act")
     styles = style_sheet()
@@ -330,8 +347,10 @@ def build_document(order: dict[str, Any], *, kind: str) -> bytes:
 
 
 def build_invoice_pdf(order: dict[str, Any]) -> bytes:
+    """Формирует PDF-счёт для подобранных позиций заявки."""
     return build_document(order, kind="invoice")
 
 
 def build_act_pdf(order: dict[str, Any]) -> bytes:
+    """Формирует демонстрационный PDF-акт по подобранным позициям заявки."""
     return build_document(order, kind="act")
