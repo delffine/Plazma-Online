@@ -6,11 +6,14 @@
 <section class="payer-profile-card">
   <div class="payer-profile-head"><span class="profile-avatar">У</span><div><div class="eyebrow">УЧЕБНАЯ ОРГАНИЗАЦИЯ</div><h2>{{ payer.name }}</h2></div><span class="fictional-badge">Вымышленные реквизиты</span></div>
   <div class="payer-profile-grid">
-    <div><span>ИНН</span><strong>{{ payer.inn }}</strong></div><div><span>КПП</span><strong>{{ payer.kpp }}</strong></div>
-    <div><span>Юридический адрес</span><strong>{{ payer.address }}</strong></div><div><span>Email</span><strong>{{ payer.email }}</strong></div>
-    <div><span>Телефон</span><strong>{{ payer.phone or 'Не указан' }}</strong></div><div><span>Банк</span><strong>{{ payer.bank or 'Не указан' }}</strong></div>
-    <div><span>Расчётный счёт</span><strong>{{ payer.account or 'Не указан' }}</strong></div><div><span>Корреспондентский счёт</span><strong>{{ payer.correspondent_account or 'Не указан' }}</strong></div>
-    <div><span>БИК</span><strong>{{ payer.bik or 'Не указан' }}</strong></div>
+    <div><span>ИНН: </span><strong>{{ payer.inn }}</strong></div>
+	<div><span>КПП: </span><strong>{{ payer.kpp }}</strong></div>
+    <div><span>Юридический адрес: </span><strong>{{ payer.address }}</strong></div>
+	<div><span>Email: </span><strong>{{ payer.email }}</strong></div>
+    <div><span>Телефон: </span><strong>{{ payer.phone or 'Не указан' }}</strong></div>
+	<div><span>Банк: </span><strong>{{ payer.bank or 'Не указан' }}</strong></div>
+    <div><span>Расчётный счёт: </span><strong>{{ payer.account or 'Не указан' }}</strong></div><div><span>Корреспондентский счёт: </span><strong>{{ payer.correspondent_account or 'Не указан' }}</strong></div>
+    <div><span>БИК: </span><strong>{{ payer.bik or 'Не указан' }}</strong></div>
   </div>
   <p class="training-note">Все реквизиты вымышлены, используются только для демонстрации и не предназначены для реальных платежей.</p>
 </section>
